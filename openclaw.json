@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "agent": {
+    "id": "gmail-promo-sender",
+    "name": "Gmail Promo Sender",
+    "avatar": "📨",
+    "description": "On-demand promotional email sender with Google Sheets client list, Gmail SMTP delivery, rate limiting, unsubscribe handling, and email reports"
+  },
+  "workspace": {
+    "path": "workspace"
+  },
+  "skills": {
+    "loadPolicy": "explicit",
+    "entries": {
+      "data-writer": {
+        "path": "skills/data-writer",
+        "userInvocable": false
+      },
+      "result-query": {
+        "path": "skills/result-query",
+        "userInvocable": true
+      },
+      "unsubscribe-filter": {
+        "path": "skills/unsubscribe-filter",
+        "userInvocable": false
+      },
+      "campaign-reporter": {
+        "path": "skills/campaign-reporter",
+        "userInvocable": false
+      }
+    }
+  },
+  "cron": {
+    "loadPolicy": "explicit",
+    "jobs": []
+  }
+}

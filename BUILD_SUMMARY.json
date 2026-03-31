@@ -1,0 +1,73 @@
+{
+  "type": "build_complete",
+  "status": "success",
+  "system_name": "gmail-promo-sender",
+  "workspace_path": "output/gmail-promo-sender",
+  "timestamp": "2026-03-31T07:43:00Z",
+  "generated_files": {
+    "core": [
+      "openclaw.json",
+      "result-schema.yml",
+      "README.md",
+      ".env.example",
+      ".gitignore",
+      "requirements.txt"
+    ],
+    "scripts": [
+      "scripts/data_writer.py",
+      "check-environment.sh",
+      "install-dependencies.sh",
+      "test-workflow.sh"
+    ],
+    "workspace": [
+      "workspace/SOUL.md",
+      "workspace/IDENTITY.md"
+    ],
+    "skills": [
+      "skills/data-writer/SKILL.md",
+      "skills/result-query/SKILL.md",
+      "skills/unsubscribe-filter/SKILL.md",
+      "skills/unsubscribe-filter/scripts/run.sh",
+      "skills/campaign-reporter/SKILL.md",
+      "skills/campaign-reporter/scripts/run.sh"
+    ],
+    "workflows": [
+      "workflows/campaign.yaml"
+    ]
+  },
+  "skill_graph_summary": {
+    "total_nodes": 5,
+    "custom_skills_generated": 2,
+    "external_skills_referenced": 2,
+    "data_tables": 3
+  },
+  "data_schema": {
+    "tables": [
+      "result_email_deliveries",
+      "result_campaigns",
+      "result_unsubscribes"
+    ]
+  },
+  "required_env_vars": [
+    "DATA_INGESTION_BASE_URL",
+    "DATA_INGESTION_ORG_ID",
+    "DATA_INGESTION_AGENT_ID",
+    "GOOGLE_SHEET_ID",
+    "GOOGLE_SERVICE_ACCOUNT_JSON",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USERNAME",
+    "SMTP_PASSWORD",
+    "REPORT_EMAIL"
+  ],
+  "external_dependencies": [
+    "googleworkspace/cli/gws-sheets-read",
+    "googleworkspace/cli/gws-gmail-send"
+  ],
+  "validation": {
+    "helper_scripts_generated": true,
+    "all_skills_have_scripts": true,
+    "result_schema_matches_approved": true,
+    "openclaw_json_valid": true
+  }
+}

@@ -1,0 +1,164 @@
+# result-schema.yml — Data contract for gmail-promo-sender
+# Defines what tables the data ingestion sidecar creates and manages.
+# The sidecar reads this on startup, creates tables if they don't exist,
+# and validates all writes against this schema.
+
+version: "1.0"
+agent_id: "gmail-promo-sender"
+
+tables:
+  result_email_deliveries:
+    description: "Per-recipient delivery tracking for each campaign (success/failure, timestamps, error details)"
+    writable: true
+    write_mode: upsert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        auto_generate: true
+      run_id:
+        type: uuid
+        required: true
+        description: "Reference to the agent run"
+      date_key:
+        type: string
+        required: true
+        max_length: 10
+        description: "Campaign date in YYYY-MM-DD format"
+      recipient_email:
+        type: string
+        required: true
+        max_length: 255
+        description: "Client email address"
+      recipient_name:
+        type: string
+        required: false
+        max_length: 255
+        description: "Client name from Google Sheet"
+      category:
+        type: string
+        required: true
+        max_length: 100
+        description: "Client category/type (e.g., ecommerce)"
+      delivery_status:
+        type: string
+        required: true
+        max_length: 50
+        description: "Status: sent, failed, bounced, skipped"
+      sent_at:
+        type: datetime
+        required: false
+        description: "Timestamp when email was sent"
+      error_message:
+        type: text
+        required: false
+        description: "Error details if delivery failed"
+      computed_at:
+        type: datetime
+        required: false
+        auto_generate: true
+    conflict_columns:
+      - date_key
+      - recipient_email
+    indexes:
+      - columns: [date_key, recipient_email]
+        name: idx_email_deliveries_date_email
+
+  result_campaigns:
+    description: "Campaign-level statistics per category (total sent, failed, send rate)"
+    writable: true
+    write_mode: upsert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        auto_generate: true
+      run_id:
+        type: uuid
+        required: true
+        description: "Reference to the agent run"
+      date_key:
+        type: string
+        required: true
+        max_length: 10
+        description: "Campaign date in YYYY-MM-DD format"
+      category:
+        type: string
+        required: true
+        max_length: 100
+        description: "Campaign category (e.g., ecommerce)"
+      total_recipients:
+        type: integer
+        required: true
+        description: "Total number of recipients in this category"
+      emails_sent:
+        type: integer
+        required: true
+        description: "Number of emails successfully sent"
+      emails_failed:
+        type: integer
+        required: true
+        description: "Number of emails that failed to send"
+      emails_skipped:
+        type: integer
+        required: true
+        description: "Number of emails skipped (unsubscribed recipients)"
+      avg_send_rate_per_minute:
+        type: float
+        required: false
+        description: "Average sending rate (emails/minute)"
+      campaign_duration_seconds:
+        type: integer
+        required: false
+        description: "Total time to send all emails"
+      computed_at:
+        type: datetime
+        required: false
+        auto_generate: true
+    conflict_columns:
+      - date_key
+      - category
+    indexes:
+      - columns: [date_key, category]
+        name: idx_campaigns_date_category
+
+  result_unsubscribes:
+    description: "Unsubscribe list - emails that should not receive future campaigns"
+    writable: true
+    write_mode: upsert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        auto_generate: true
+      run_id:
+        type: uuid
+        required: true
+        description: "Reference to the agent run"
+      email_address:
+        type: string
+        required: true
+        max_length: 255
+        description: "Unsubscribed email address"
+      unsubscribed_at:
+        type: datetime
+        required: true
+        description: "When the user unsubscribed"
+      category:
+        type: string
+        required: false
+        max_length: 100
+        description: "Category they were part of when unsubscribed"
+      reason:
+        type: text
+        required: false
+        description: "Unsubscribe reason (if provided)"
+      computed_at:
+        type: datetime
+        required: false
+        auto_generate: true
+    conflict_columns:
+      - email_address
+    indexes:
+      - columns: [email_address]
+        name: idx_unsubscribes_email

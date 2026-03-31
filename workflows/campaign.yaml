@@ -1,0 +1,66 @@
+# campaign.yaml — Lobster workflow for promotional email campaigns
+
+name: promotional-email-campaign
+version: 1.0.0
+description: "Send promotional emails via Gmail SMTP with tracking and reporting"
+
+steps:
+  - id: provision-schema
+    name: "Provision Database Schema"
+    action: exec
+    command: python3 scripts/data_writer.py provision
+    on_error: fail
+
+  - id: read-sheets
+    name: "Read Client List from Google Sheets"
+    depends_on: [provision-schema]
+    skill: google-sheets-reader
+    params:
+      sheet_id: "${GOOGLE_SHEET_ID}"
+      output: "/tmp/sheets-reader_${RUN_ID}.json"
+    on_error: fail
+
+  - id: filter-unsubscribes
+    name: "Filter Unsubscribed Emails"
+    depends_on: [read-sheets]
+    skill: unsubscribe-filter
+    on_error: fail
+
+  - id: send-emails
+    name: "Send Emails via Gmail SMTP"
+    depends_on: [filter-unsubscribes]
+    skill: email-sender
+    params:
+      input: "/tmp/filtered-recipients_${RUN_ID}.json"
+      output: "/tmp/delivery-results_${RUN_ID}.json"
+      rate_limit: 30
+    on_error: fail
+
+  - id: generate-report
+    name: "Generate Campaign Report"
+    depends_on: [send-emails]
+    skill: campaign-reporter
+    on_error: fail
+
+  - id: email-report
+    name: "Email Report to Admin"
+    depends_on: [generate-report]
+    action: message
+    params:
+      target: "${REPORT_EMAIL}"
+      message_file: "/tmp/campaign-report_${RUN_ID}.txt"
+    on_error: warn
+
+env_required:
+  - RUN_ID
+  - DATE_KEY
+  - DATA_INGESTION_BASE_URL
+  - DATA_INGESTION_ORG_ID
+  - DATA_INGESTION_AGENT_ID
+  - GOOGLE_SHEET_ID
+  - GOOGLE_SERVICE_ACCOUNT_JSON
+  - SMTP_HOST
+  - SMTP_PORT
+  - SMTP_USERNAME
+  - SMTP_PASSWORD
+  - REPORT_EMAIL

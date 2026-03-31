@@ -1,0 +1,7 @@
+# Python dependencies for gmail-promo-sender
+
+# Database connectivity (for local data_writer.py if needed)
+psycopg2-binary>=2.9.0
+
+# YAML parsing (for result-schema.yml)
+pyyaml>=6.0
